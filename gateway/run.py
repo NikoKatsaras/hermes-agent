@@ -6092,6 +6092,32 @@ class GatewayRunner:
                     adapter._pending_messages[_quick_key] = queued_event
                 return "No active agent — /steer queued for the next turn."
 
+            # /interrupt — explicit interrupt only (never the default for plain text).
+            if _cmd_def_inner and _cmd_def_inner.name == "interrupt":
+                interrupt_text = event.get_command_args().strip() or None
+                running_agent = self._running_agents.get(_quick_key)
+                if running_agent is _AGENT_PENDING_SENTINEL:
+                    return EphemeralReply(
+                        "Agent still starting — use /stop to force-unlock, or wait."
+                    )
+                if running_agent and hasattr(running_agent, "interrupt"):
+                    running_agent.interrupt(interrupt_text)
+                    logger.info(
+                        "INTERRUPT (explicit /interrupt) for session %s",
+                        _quick_key,
+                    )
+                    if interrupt_text:
+                        preview = interrupt_text[:60] + (
+                            "..." if len(interrupt_text) > 60 else ""
+                        )
+                        return EphemeralReply(
+                            f"⚡ Interrupted — follow-up: '{preview}'"
+                        )
+                    return EphemeralReply(
+                        "⚡ Interrupted — send your next message when ready."
+                    )
+                return "No active agent to interrupt."
+
             # /model must not be used while the agent is running.
             if _cmd_def_inner and _cmd_def_inner.name == "model":
                 return "Agent is running — wait or /stop first, then switch models."
@@ -6509,6 +6535,17 @@ class GatewayRunner:
             # Do NOT return — fall through to _handle_message_with_agent
             # at the end of this function so the rewritten text is sent
             # to the agent as a regular user turn.
+
+        if canonical == "interrupt":
+            interrupt_payload = event.get_command_args().strip()
+            if not interrupt_payload:
+                return "Usage: /interrupt <prompt>  (cancels the current run; optional prompt follows)"
+            try:
+                event.text = interrupt_payload
+            except Exception:
+                pass
+            # Fall through — if an agent is running the PRIORITY path above
+            # already handled /interrupt; here we start a fresh turn when idle.
 
         if canonical == "goal":
             return await self._handle_goal_command(event)
