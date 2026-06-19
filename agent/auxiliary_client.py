@@ -202,6 +202,59 @@ def _is_arcee_trinity_thinking(model: Optional[str]) -> bool:
     return bare == "trinity-large-thinking"
 
 
+def _is_step_35_flash(model: Optional[str]) -> bool:
+    """True for StepFun Step 3.5 Flash (NVIDIA NIM, OpenRouter, StepFun API)."""
+    bare = (model or "").strip().lower().rsplit("/", 1)[-1]
+    return bare == "step-3.5-flash"
+
+
+def _bare_model_suffix(model: Optional[str]) -> str:
+    """Lowercase model slug after the last ``/`` (OpenRouter-style IDs)."""
+    return (model or "").strip().lower().rsplit("/", 1)[-1]
+
+
+_LARGE_CONTEXT_COMPRESSION_THRESHOLD = 0.85
+
+
+def _uses_large_context_compression_threshold(model: Optional[str]) -> bool:
+    """True for Toroidal Omni-Router models with 128K+ native context windows.
+
+    Pins compression at 0.85 so Hermes does not summarize early when
+    ``compression.threshold`` is still at the CLI default (0.50).  Trinity
+    Large Thinking is excluded — it uses 0.75 to preserve reasoning chains.
+    """
+    if _is_arcee_trinity_thinking(model):
+        return False
+    bare = _bare_model_suffix(model)
+    if not bare:
+        return False
+    if _is_step_35_flash(model):
+        return True
+    if bare.startswith("step-3.7"):
+        return True
+    if bare.startswith("glm-4") or bare.startswith("glm-5"):
+        return True
+    if bare.startswith("mistral-large"):
+        return True
+    if bare.startswith("hermes-3-"):
+        return True
+    if bare.startswith("kimi-") or bare.startswith("kimi"):
+        return True
+    if bare.startswith("nemotron") or "nemotron" in bare:
+        return True
+    if bare.startswith("deepseek-"):
+        return True
+    if bare.startswith("qwen") or "qwen3" in bare:
+        return True
+    if "llama-3" in bare or "llama-4" in bare:
+        return True
+    if bare.startswith("claude-") or bare.startswith("gpt-"):
+        return True
+    if "gemini" in bare:
+        return True
+    return False
+
+
 def _fixed_temperature_for_model(
     model: Optional[str],
     base_url: Optional[str] = None,
@@ -236,6 +289,8 @@ def _compression_threshold_for_model(model: Optional[str]) -> Optional[float]:
     """
     if _is_arcee_trinity_thinking(model):
         return 0.75
+    if _uses_large_context_compression_threshold(model):
+        return _LARGE_CONTEXT_COMPRESSION_THRESHOLD
     return None
 
 # Default auxiliary models for direct API-key providers (cheap/fast for side tasks)

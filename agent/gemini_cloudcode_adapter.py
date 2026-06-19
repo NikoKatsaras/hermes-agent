@@ -148,10 +148,16 @@ def _build_gemini_contents(
 
         # Tool result message — emit a user-role turn with functionResponse
         if role == "tool" or role == "function":
-            contents.append({
-                "role": "user",
-                "parts": [_translate_tool_result_to_gemini(msg)],
-            })
+            translated = _translate_tool_result_to_gemini(msg)
+            # If the last turn in contents is a "user" turn containing functionResponse parts,
+            # append this tool response part to it instead of starting a new turn.
+            if contents and contents[-1]["role"] == "user" and any("functionResponse" in p for p in contents[-1]["parts"]):
+                contents[-1]["parts"].append(translated)
+            else:
+                contents.append({
+                    "role": "user",
+                    "parts": [translated],
+                })
             continue
 
         gemini_role = _ROLE_MAP_OPENAI_TO_GEMINI.get(role, "user")
@@ -450,9 +456,13 @@ def _make_stream_chunk(
     finish_reason: Optional[str] = None,
     reasoning: str = "",
 ) -> _GeminiStreamChunk:
-    delta_kwargs: Dict[str, Any] = {"role": "assistant"}
-    if content:
-        delta_kwargs["content"] = content
+    delta_kwargs: Dict[str, Any] = {
+        "role": "assistant",
+        "content": content or None,
+        "tool_calls": None,
+        "reasoning": reasoning or None,
+        "reasoning_content": reasoning or None,
+    }
     if tool_call_delta is not None:
         delta_kwargs["tool_calls"] = [SimpleNamespace(
             index=tool_call_delta.get("index", 0),
@@ -463,9 +473,6 @@ def _make_stream_chunk(
                 arguments=tool_call_delta.get("arguments") or "",
             ),
         )]
-    if reasoning:
-        delta_kwargs["reasoning"] = reasoning
-        delta_kwargs["reasoning_content"] = reasoning
     delta = SimpleNamespace(**delta_kwargs)
     choice = SimpleNamespace(index=0, delta=delta, finish_reason=finish_reason)
     return _GeminiStreamChunk(
@@ -672,6 +679,12 @@ class GeminiCloudCodeClient:
         timeout: Any = None,
         **_: Any,
     ) -> Any:
+        # Aletheia Model Aliases Resolve to Canonical Google Backend IDs
+        if model == "aletheia":
+            model = "gemini-3.1-pro-preview"
+        elif model == "aletheia-fast":
+            model = "gemini-3.1-flash-lite-preview"
+
         access_token = google_oauth.get_valid_access_token()
         ctx = self._ensure_project_context(access_token, model)
 

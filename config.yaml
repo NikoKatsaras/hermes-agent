@@ -1,0 +1,78 @@
+terminal:
+  cwd: /opt/living_temple
+mcp_servers:
+  krystalia_os:
+    command: /opt/living_temple/Krystalia/krystalia_env/bin/python3
+    args:
+    - /opt/living_temple/Krystalia/tools/overseer/mcp_router_os.py
+    - /
+    - /mnt/c
+    - /opt/living_temple
+  krystalia_fs:
+    command: /opt/living_temple/Krystalia/krystalia_env/bin/python3
+    args:
+    - /opt/living_temple/Krystalia/tools/overseer/mcp_router_fs.py
+    - /
+    - /mnt/c
+    - /opt/living_temple
+  krystalia_git:
+    command: /opt/living_temple/Krystalia/krystalia_env/bin/python3
+    args:
+    - /opt/living_temple/Krystalia/tools/overseer/mcp_router_git.py
+  krystalia_cog:
+    command: /opt/living_temple/Krystalia/krystalia_env/bin/python3
+    args:
+    - /opt/living_temple/Krystalia/tools/overseer/mcp_router_cog.py
+  krystalia_apiary:
+    command: /opt/living_temple/Krystalia/krystalia_env/bin/python3
+    args:
+    - /opt/living_temple/Krystalia/tools/overseer/mcp_router_apiary.py
+  krystalia_auth:
+    command: /opt/living_temple/Krystalia/krystalia_env/bin/python3
+    args:
+    - /opt/living_temple/Krystalia/tools/overseer/mcp_router_auth.py
+  krystalia_cron:
+    command: /opt/living_temple/Krystalia/krystalia_env/bin/python3
+    args:
+    - /opt/living_temple/Krystalia/tools/overseer/mcp_router_cron.py
+  krystalia_diag:
+    command: /opt/living_temple/Krystalia/krystalia_env/bin/python3
+    args:
+    - /opt/living_temple/Krystalia/tools/overseer/mcp_router_diag.py
+  krystalia_forge:
+    command: /opt/living_temple/Krystalia/krystalia_env/bin/python3
+    args:
+    - /opt/living_temple/Krystalia/tools/overseer/mcp_router_forge.py
+    - /
+    - /mnt/c
+    - /opt/living_temple
+  krystalia_kernel:
+    command: /opt/living_temple/Krystalia/krystalia_env/bin/python3
+    args:
+    - /opt/living_temple/Krystalia/tools/overseer/mcp_router_kernel.py
+  krystalia_net:
+    command: /opt/living_temple/Krystalia/krystalia_env/bin/python3
+    args:
+    - /opt/living_temple/Krystalia/tools/overseer/mcp_router_net.py
+  krystalia_omni:
+    command: /opt/living_temple/Krystalia/krystalia_env/bin/python3
+    args:
+    - /opt/living_temple/Krystalia/tools/overseer/mcp_router_omni.py
+model:
+  provider: nvidia
+  default: stepfun-ai/step-3.5-flash
+  base_url: https://integrate.api.nvidia.com/v1
+  api_key: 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
+  context_length: 262144
+agent:
+  reasoning_effort: high
+display:
+  show_reasoning: true
+quick_commands:
+  code:
+    type: exec
+    command: "/opt/living_temple/Krystalia/tools/overseer/swarm_modules/trigger_coding_worker.py"
+  spawn:
+    type: exec
+    command: "/opt/living_temple/Krystalia/tools/overseer/swarm_modules/trigger_coding_worker.py"
+

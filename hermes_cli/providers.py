@@ -96,6 +96,7 @@ HERMES_OVERLAYS: Dict[str, HermesOverlay] = {
         transport="openai_chat",
         extra_env_vars=("GLM_API_KEY", "ZAI_API_KEY", "Z_AI_API_KEY"),
         base_url_env_var="GLM_BASE_URL",
+        base_url_override="https://open.bigmodel.cn/api/coding/paas/v4",
     ),
     "kimi-for-coding": HermesOverlay(
         transport="openai_chat",

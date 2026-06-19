@@ -198,8 +198,19 @@ DEFAULT_CONTEXT_LENGTHS = {
     # MiniMax — official docs: 204,800 context for all models
     # https://platform.minimax.io/docs/api-reference/text-anthropic-api
     "minimax": 204800,
-    # GLM
+    # GLM — provider-specific limits before the family catch-all.
+    # NVIDIA NIM caps z-ai/glm-4.7 at 131072 (not Z.AI's 200K API window).
+    # https://docs.api.nvidia.com/nim/reference/z-ai-glm4-7
+    "z-ai/glm-4.7": 131072,
+    "glm-4.7": 204800,
+    "glm-5.1": 200000,
     "glm": 202752,
+    # StepFun — 256K on NVIDIA NIM / StepFun API
+    # https://docs.api.nvidia.com/nim/reference/stepfun-ai-step-3-5-flash
+    "stepfun-ai/step-3.5-flash": 262144,
+    "step-3.5-flash": 262144,
+    # Mistral Large 3 on NVIDIA NIM (models.dev: 262144)
+    "mistral-large": 262144,
     # xAI Grok — xAI /v1/models does not return context_length metadata,
     # so these hardcoded fallbacks prevent Hermes from probing-down to
     # the default 128k when the user points at https://api.x.ai/v1
@@ -230,7 +241,8 @@ DEFAULT_CONTEXT_LENGTHS = {
     # Hugging Face Inference Providers — model IDs use org/name format
     "Qwen/Qwen3.5-397B-A17B": 131072,
     "Qwen/Qwen3.5-35B-A3B": 131072,
-    "deepseek-ai/DeepSeek-V3.2": 65536,
+    "deepseek-ai/DeepSeek-V3.2": 128000,
+    "deepseek-v3.2": 128000,
     "moonshotai/Kimi-K2.5": 262144,
     "moonshotai/Kimi-K2.6": 262144,
     "moonshotai/Kimi-K2-Thinking": 262144,

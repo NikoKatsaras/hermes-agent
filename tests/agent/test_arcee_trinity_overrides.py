@@ -72,5 +72,7 @@ def test_compression_threshold_default_none_for_other_models() -> None:
     assert _compression_threshold_for_model(None) is None
     assert _compression_threshold_for_model("") is None
     assert _compression_threshold_for_model("trinity-large-preview") is None
-    assert _compression_threshold_for_model("claude-sonnet-4.6") is None
-    assert _compression_threshold_for_model("kimi-k2") is None
+    # Kimi K2+ pins 0.85 via Toroidal Omni-Router large-context policy.
+    assert _compression_threshold_for_model("kimi-k2") == 0.85
+    # Claude Sonnet 4.6 pins 0.85 when listed on Omni-Router.
+    assert _compression_threshold_for_model("claude-sonnet-4.6") == 0.85

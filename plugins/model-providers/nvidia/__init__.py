@@ -6,7 +6,7 @@ from providers.base import ProviderProfile
 nvidia = ProviderProfile(
     name="nvidia",
     aliases=("nvidia-nim",),
-    env_vars=("NVIDIA_API_KEY",),
+    env_vars=("NVIDIA_NIM_API_KEY", "NVIDIA_API_KEY"),
     display_name="NVIDIA NIM",
     description="NVIDIA NIM — accelerated inference",
     signup_url="https://build.nvidia.com/",

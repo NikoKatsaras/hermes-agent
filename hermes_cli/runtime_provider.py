@@ -927,6 +927,11 @@ def resolve_runtime_provider(
     """
     requested_provider = resolve_requested_provider(requested)
 
+    # Map Aletheia models to the Google Gemini CLI provider
+    effective_model = (target_model or _get_model_config().get("default") or "").strip().lower()
+    if effective_model in {"aletheia", "aletheia-fast"} and requested_provider in {"auto", "nvidia"}:
+        requested_provider = "google-gemini-cli"
+
     # Azure Anthropic short-circuit: when explicitly targeting an Azure endpoint
     # with provider="anthropic", bypass _resolve_named_custom_runtime (which would
     # return provider="custom" with chat_completions api_mode and no valid key).

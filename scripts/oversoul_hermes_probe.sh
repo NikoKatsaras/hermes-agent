@@ -3,7 +3,7 @@
 # Asserts: main process alive AND gateway_state.json reports running with
 # a matching PID. A green unit with a dead daemon is structurally impossible.
 set -u
-sleep 10
+sleep 25
 kill -0 "$MAINPID" || exit 1
 exec /opt/living_temple/hermes-agent-main/venv/bin/python - "$MAINPID" <<'PYEOF'
 import json, os, sys
