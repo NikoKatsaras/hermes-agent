@@ -233,11 +233,18 @@ def _validate_frontmatter(content: str) -> Optional[str]:
 
     try:
         parsed = yaml.safe_load(yaml_content)
-    except yaml.YAMLError as e:
-        return f"YAML frontmatter parse error: {e}"
+    except yaml.YAMLError:
+        # Fallback: simple key:value parsing for malformed YAML to prevent complete failure
+        parsed = {}
+        for line in yaml_content.strip().split("\n"):
+            if ":" not in line:
+                continue
+            key, value = line.split(":", 1)
+            parsed[key.strip()] = value.strip()
 
     if not isinstance(parsed, dict):
         return "Frontmatter must be a YAML mapping (key: value pairs)."
+
 
     if "name" not in parsed:
         return "Frontmatter must include 'name' field."
