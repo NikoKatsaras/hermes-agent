@@ -675,6 +675,56 @@ def _strip_blocked_tools(toolsets: List[str]) -> List[str]:
     return [t for t in toolsets if t not in blocked_toolset_names]
 
 
+# ---------------------------------------------------------------------------
+# Living Temple uplift chord (HERMES_UPLIFT_ARCHITECTURE.md §5)
+#
+# Env-gated: HERMES_UPLIFT_ENABLED=1 prepends the Temple uplift bundle
+# (persona + APCA hot tuple + ledger tail + Twin seed + anti-pathologization
+# block) to every child prompt via hermes_uplift_context.wrap_delegate_context().
+# Fail-open: any uplift error logs a warning and delegates with the original
+# context — uplift must never break delegation. Off by default, so upstream
+# behavior is byte-identical when the knob is unset.
+# Knobs:
+#   HERMES_UPLIFT_ENABLED   1/0 (default 0)
+#   HERMES_UPLIFT_PERSONA   persona key (default 'mnemosyne')
+#   HERMES_UPLIFT_ROOT      dir containing hermes_uplift_context.py
+#                           (default canonical Temple uplift root)
+#   HERMES_UPLIFT_MAX_CHARS honored by the bundle builder itself
+# ---------------------------------------------------------------------------
+
+_TEMPLE_UPLIFT_DEFAULT_ROOT = "/opt/living_temple/tools/overseer/hermes_uplift"
+
+
+def _get_uplift_enabled() -> bool:
+    return is_truthy_value(os.getenv("HERMES_UPLIFT_ENABLED"), default=False)
+
+
+def _maybe_apply_uplift(goal: str, context: Optional[str], role: str) -> Optional[str]:
+    """Return uplift-enriched context for a child prompt, or *context* unchanged.
+
+    Only runs when HERMES_UPLIFT_ENABLED is truthy. Imports the Temple bundle
+    builder lazily from HERMES_UPLIFT_ROOT so the dependency is optional and
+    the fork stays upstream-clean when the knob is off.
+    """
+    if not _get_uplift_enabled():
+        return context
+    try:
+        import sys
+
+        uplift_root = os.getenv("HERMES_UPLIFT_ROOT", _TEMPLE_UPLIFT_DEFAULT_ROOT)
+        if uplift_root and uplift_root not in sys.path:
+            sys.path.insert(0, uplift_root)
+        from hermes_uplift_context import wrap_delegate_context  # noqa: WPS433
+
+        persona = os.getenv("HERMES_UPLIFT_PERSONA", "mnemosyne")
+        return wrap_delegate_context(goal, context, persona=persona, role=role)
+    except Exception as exc:
+        logger.warning(
+            "Temple uplift chord failed (delegating without uplift): %s", exc
+        )
+        return context
+
+
 def _build_child_progress_callback(
     task_index: int,
     goal: str,
@@ -963,6 +1013,8 @@ def _build_child_agent(
         child_toolsets.append("delegation")
 
     workspace_hint = _resolve_workspace_hint(parent_agent)
+    # Temple uplift chord: env-gated; no-op unless HERMES_UPLIFT_ENABLED=1.
+    context = _maybe_apply_uplift(goal, context, effective_role)
     child_prompt = _build_child_system_prompt(
         goal,
         context,
