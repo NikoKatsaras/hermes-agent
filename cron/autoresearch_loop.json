@@ -3,7 +3,7 @@
     "description": "Infinite AutoResearch loop: Edits train_qdrl_policy.py, runs evaluator_harness.py, and keeps/rejects the generation based on the Sharpe ratio.",
     "schedule": "*/15 * * * *",
     "target_agent": "hermes_auto_researcher",
-    "instruction": "Analyze the past execution results from eval_score.json. Modify /opt/living_temple/Krystalia/apiary/scripts/train_qdrl_policy.py to improve the PPO/Actor-Critic policy gradient. Focus on adjusting the geometric multivector logic or loss function. Run python evaluator_harness.py. If the score improves, save the changes. If it decreases, use git checkout to revert.",
+    "instruction": "Analyze the past execution results from eval_score.json. Modify /opt/living_temple/Krystalia/Ouroboric_AllSpark/scripts/train_qdrl_policy.py to improve the PPO/Actor-Critic policy gradient. Focus on adjusting the geometric multivector logic or loss function. Run python evaluator_harness.py. If the score improves, save the changes. If it decreases, use git checkout to revert.",
     "timeout_seconds": 600,
     "enabled": true
 }

@@ -5,7 +5,7 @@
 set -u
 sleep 25
 kill -0 "$MAINPID" || exit 1
-exec /opt/living_temple/hermes-agent-main/venv/bin/python - "$MAINPID" <<'PYEOF'
+exec /opt/venvs/hermes_env/bin/python - "$MAINPID" <<'PYEOF'
 import json, os, sys
 state_path = os.path.expanduser("~/.hermes/gateway_state.json")
 try:
