@@ -59,11 +59,18 @@ mcp_servers:
     args:
     - /opt/living_temple/tools/overseer/mcp_router_omni.py
 model:
-  provider: custom  # hermes 'custom' = local OpenAI-compatible (omni-router :4000); 'omni-router' is NOT a valid hermes provider id (404 incident 2026-08-23)
-  default: glm-auto  # was: stepfun-ai/step-3.5-flash — glm-auto lets the router apply tier + peak/off-peak policy (5.3 blocked Mon-Fri 06:00-10:00 UTC -> glm-4.7; weekends 1x)
+  provider: google-gemini-cli  # TG conversational agent on Gemini (OAuth, free) since 2026-08-23 P0 (Steward mobile); worker seats pin --provider custom
+  default: gemini-3.7-flash  # TG adapter model (agy OAuth lane); workers override with -m glm-auto --provider custom
   base_url: http://localhost:4000/v1  # was: https://integrate.api.nvidia.com/v1 (router fronts NIM/z.ai with vault keys)
   api_key: omni-router-local  # inbound auth not required by router; provider keys live in the vault
   context_length: 262144
+fallback_providers:
+  - provider: custom
+    model: nvidia/stepfun-ai/step-3.5-flash
+    base_url: http://localhost:4000/v1
+  - provider: custom
+    model: glm-auto
+    base_url: http://localhost:4000/v1
 agent:
   reasoning_effort: high
 display:
