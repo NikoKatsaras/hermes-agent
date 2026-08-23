@@ -59,7 +59,7 @@ mcp_servers:
     args:
     - /opt/living_temple/tools/overseer/mcp_router_omni.py
 model:
-  provider: omni-router  # was: nvidia direct (2026-08-23 — Hermes must ride the Toroidal Omni-Router so Z.ai peak law is enforced)
+  provider: custom  # hermes 'custom' = local OpenAI-compatible (omni-router :4000); 'omni-router' is NOT a valid hermes provider id (404 incident 2026-08-23)
   default: glm-auto  # was: stepfun-ai/step-3.5-flash — glm-auto lets the router apply tier + peak/off-peak policy (5.3 blocked Mon-Fri 06:00-10:00 UTC -> glm-4.7; weekends 1x)
   base_url: http://localhost:4000/v1  # was: https://integrate.api.nvidia.com/v1 (router fronts NIM/z.ai with vault keys)
   api_key: omni-router-local  # inbound auth not required by router; provider keys live in the vault
