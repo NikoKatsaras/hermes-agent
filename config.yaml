@@ -59,8 +59,9 @@ mcp_servers:
     args:
     - /opt/living_temple/tools/overseer/mcp_router_omni.py
 model:
-  provider: google-gemini-cli  # TG conversational agent on Gemini (OAuth, free) since 2026-08-23 P0 (Steward mobile); worker seats pin --provider custom
-  default: gemini-3.7-flash  # TG adapter model (agy OAuth lane); workers override with -m glm-auto --provider custom
+  provider: custom  # Gemini OAuth = Cloud Code Assist 403 (no license on this account; agy-only access). TG primary = NIM DeepSeek V4 Flash via omni-router; flip to 'gemini' (API key) profile if an AI Studio key lands.
+  default: nvidia/deepseek-ai/deepseek-v4-flash-0731  # agy A/B winner; direct NIM serving probe-verified
+  base_url: http://localhost:4000/v1  # REQUIRED with provider=custom
   base_url: http://localhost:4000/v1  # was: https://integrate.api.nvidia.com/v1 (router fronts NIM/z.ai with vault keys)
   api_key: omni-router-local  # inbound auth not required by router; provider keys live in the vault
   context_length: 262144
