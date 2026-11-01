@@ -112,3 +112,23 @@ def test_trinity_keeps_lower_compression_threshold() -> None:
 def test_compression_threshold_none_for_unlisted_small_models() -> None:
     assert _compression_threshold_for_model("trinity-large-preview") is None
     assert _uses_large_context_compression_threshold("trinity-large-preview") is False
+
+
+@pytest.mark.parametrize(
+    "model",
+    [
+        "zai/glm-5.3-flash",
+        "glm-5.3-flash",
+        "zai/glm-5.3",
+        "glm-5.3",
+    ],
+)
+def test_glm_53_flash_context_is_1m(model: str) -> None:
+    ctx = get_model_context_length(
+        model,
+        base_url="http://localhost:4000/v1",
+        provider="custom",
+    )
+    assert ctx == 1000000
+    assert _uses_large_context_compression_threshold(model) is True
+    assert _compression_threshold_for_model(model) == 0.85

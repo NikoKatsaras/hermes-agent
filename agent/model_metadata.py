@@ -201,6 +201,12 @@ DEFAULT_CONTEXT_LENGTHS = {
     # GLM — provider-specific limits before the family catch-all.
     # NVIDIA NIM caps z-ai/glm-4.7 at 131072 (not Z.AI's 200K API window).
     # https://docs.api.nvidia.com/nim/reference/z-ai-glm4-7
+    "zai/glm-5.3-flash": 1000000,
+    "glm-5.3-flash": 1000000,
+    "zai/glm-5.3": 1000000,
+    "glm-5.3": 1000000,
+    "zai/glm-5.2": 1000000,
+    "glm-5.2": 1000000,
     "z-ai/glm-4.7": 131072,
     "glm-4.7": 204800,
     "glm-5.1": 200000,
@@ -1563,6 +1569,13 @@ def get_model_context_length(
                     if provider != "lmstudio":
                         save_context_length(model, base_url, local_ctx)
                     return local_ctx
+            if is_local_endpoint(base_url) and ":4000" in base_url:
+                model_lower = model.lower()
+                for default_model, length in sorted(
+                    DEFAULT_CONTEXT_LENGTHS.items(), key=lambda x: len(x[0]), reverse=True
+                ):
+                    if default_model in model_lower:
+                        return length
             logger.info(
                 "Could not detect context length for model %r at %s — "
                 "defaulting to %s tokens (probe-down). Set model.context_length "
